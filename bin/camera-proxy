@@ -1,0 +1,29 @@
+#!/usr/bin/python3
+# Fetch images from the cameras and generate a view for the dashboards
+from urllib.request import urlopen
+import http.server
+import time
+from PIL import Image
+
+urls = [
+'http://10.0.0.172/cgi-bin/api.cgi?cmd=Snap&channel=0&rs=abcd1234&user=user&password=viewer1!&width=640&height=480',
+'http://10.0.0.171/cgi-bin/api.cgi?cmd=Snap&channel=0&rs=abcd1234&user=user&password=viewer&width=640&height=480',
+]
+
+# Screen is 1280x800, which is 768x480 in our scaled image
+w = 768
+h = 480
+
+crop_w = 768 // len(urls)
+crop_x = (640 - crop_w)//2
+
+out_im = Image.new("RGB", (w,h))
+while True:
+	x = 0
+	for url in urls:
+		im = Image.open(urlopen(url))
+		out_im.paste(im.crop((crop_x, 0, crop_x+crop_w, h)), (x,0))
+		x += crop_w
+
+	print(time.ctime())
+	out_im.save("../html/camera.jpg")
