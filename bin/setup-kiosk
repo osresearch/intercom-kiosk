@@ -5,7 +5,7 @@ export LC_ALL=C
 # remove unused packages
 sudo apt update
 sudo apt remove -y cups cups-daemon modemmanager colord triggerhappy system-config-printer
-sudo apt install -y firefox-esr xdotool ddcutil
+sudo apt install -y firefox-esr xdotool ddcutil watchdogd
 sudo apt autoremove -y
 sudo systemctl disable packagekit.service
 
@@ -30,3 +30,23 @@ EOF
 sudo tee <<EOF /etc/xdg/lxsession/LXDE-pi/autostart
 @/home/pi/kiosk/bin/start-kiosk
 EOF
+
+# configure the watchdog daemon to fail if it can't reach kremvax
+sudo tee <<EOF /etc/watchdog.conf
+watchdog-device         = /dev/watchdog
+watchdog-timeout        = 15
+max-load-1              = 24
+interval                = 5
+realtime                = yes
+priority                = 1
+ping                    = 10.0.0.1
+ping-count              = 3
+EOF
+
+# enable hardware watchdog on the next reboot
+if ! grep -q watchdog=on /boot/config.txt ; then
+	echo dtparam=watchdog=on | sudo tee -a /boot/config.txt
+fi
+
+sudo systemctl enable watchdog
+sudo systemctl restart watchdog
