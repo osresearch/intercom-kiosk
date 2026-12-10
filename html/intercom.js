@@ -483,5 +483,5 @@ function reload_image(img)
 	img.src = img.src.replace(rs_re, '&rs='+d.toISOString())
 }
 
-window.setInterval(reload_image, 1000, document.getElementById('garage'));
-window.setInterval(reload_image, 1000, document.getElementById('frontdoor'));
+//window.setInterval(reload_image, 1000, document.getElementById('garage'));
+//window.setInterval(reload_image, 1000, document.getElementById('frontdoor'));
