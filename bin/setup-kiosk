@@ -5,7 +5,8 @@ export LC_ALL=C
 # remove unused packages
 sudo apt update
 sudo apt remove -y cups cups-daemon modemmanager colord triggerhappy system-config-printer
-sudo apt install -y --fix-missing firefox-esr xdotool ddcutil watchdog || exit 1
+#sudo apt install -y --fix-missing firefox-esr
+sudo apt install -y xdotool ddcutil watchdog || exit 1
 sudo apt autoremove -y
 sudo systemctl disable packagekit.service
 
@@ -49,4 +50,5 @@ if ! grep -q watchdog=on /boot/config.txt ; then
 fi
 
 sudo systemctl enable watchdog
+sleep 1
 sudo systemctl restart watchdog
